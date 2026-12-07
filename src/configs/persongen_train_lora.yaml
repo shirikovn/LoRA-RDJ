@@ -1,7 +1,7 @@
 defaults:
   - trainer: lora
   - model: sdxl_lora
-  - writer: console
+  - writer: tensorboard
   - transforms: only_instance
   - lr_scheduler: constant
   - pipeline: sdxl
@@ -20,14 +20,13 @@ loss_function:
 
 lr_for_unet: 1e-4
 
-train_dataset_name: "dreambooth"
-val_datasets_names: ["db_liv_small"]
+train_dataset_name: "custom_lora"
+val_datasets_names: ["dataset_RDJ_val"]
 
 inference_metrics: ["dino", "clip_ts"]
 
 validation_args:
   negative_prompt: "lowres, text, error, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry"
-  num_images_per_prompt: 5
   num_inference_steps: 50
   guidance_scale: 5
   height: 1024
@@ -35,5 +34,3 @@ validation_args:
   target_size: [1024, 1024]
   original_size: [1024, 1024]
   crops_coords_top_left: [0, 0]
-
-

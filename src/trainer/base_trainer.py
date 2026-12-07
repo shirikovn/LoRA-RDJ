@@ -274,26 +274,34 @@ class BaseTrainer:
 
     @torch.no_grad()
     def _get_grad_norms(self, norm_type=2):
-        """
-        Calculates the gradient norm for logging.
-
-        Args:
-            norm_type (float | str | None): the order of the norm.
-        Returns:
-            grad_norms (dict): the calculated norms.
-        """
-        # Helper function to compute norm 
         def compute_params_grad_norm(parameters):
-            return torch.norm(torch.stack([torch.norm(p.grad.detach(), norm_type) for p in parameters]), norm_type).item()
+            grads = [
+                torch.norm(p.grad.detach(), norm_type)
+                for p in parameters
+                if p.grad is not None
+            ]
+
+            if len(grads) == 0:
+                return 0.0
+
+            return torch.norm(
+                torch.stack(grads),
+                norm_type
+            ).item()
 
         grad_norms = {}
-        for group in self.optimizer.param_groups:
-            grad_norms[group["name"]] = compute_params_grad_norm(group["params"])
 
-        # Compute total norm
-        total_norm = torch.norm(torch.tensor(list(grad_norms.values())), norm_type).item()
+        for group in self.optimizer.param_groups:
+            grad_norms[group["name"]] = compute_params_grad_norm(
+                group["params"]
+            )
+
+        total_norm = torch.norm(
+            torch.tensor(list(grad_norms.values())),
+            norm_type
+        ).item()
+
         grad_norms["total_norm"] = total_norm
-        self.optimizer.zero_grad()
 
         return grad_norms
 
@@ -449,4 +457,3 @@ class BaseTrainer:
             self.model.load_state_dict_(checkpoint["state_dict"])
         else:
             self.model.load_state_dict_(checkpoint)
-           

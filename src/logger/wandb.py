@@ -195,5 +195,3 @@ class WandBWriter:
             {(images_name): [self.wandb.Image(image) for image in images]},
             step=self.step,
         )
-
-

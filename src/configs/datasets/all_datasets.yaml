@@ -1,14 +1,50 @@
 train:
-    dreambooth:
-        _target_: src.datasets.dreambooth.DreamBoothTrainDataset
-        data_path: /path/to/folder/with/images
-        placeholder_token: sks
-        class_name: dog
-        instance_transforms: ${transforms.instance_transforms.train}
+  custom_lora:
+    _target_: src.datasets.custom_lora_dataset.CustomLoraDataset
+
+    data_path: /home/nikita/DL/diffusion/dataset_RDJ
+    target_size: 1024
+
+    shuffle_index: True
+    limit: null
+
+    instance_transforms:
+      pixel_values:
+        _target_: torchvision.transforms.Compose
+        transforms:
+          - _target_: torchvision.transforms.Resize
+            size: 1024
+
+          - _target_: torchvision.transforms.CenterCrop
+            size: 1024
+
+          - _target_: torchvision.transforms.ToTensor
+
+          - _target_: torchvision.transforms.Normalize
+            mean: [0.5, 0.5, 0.5]
+            std: [0.5, 0.5, 0.5]
 
 val:
-    db_liv_small:
-      _target_: src.datasets.dreambooth.DreamBoothLivingSmall
-      data_path: /home/jovyan/bobkov/dreambooth/dataset/dog
-      placeholder_token: sks
-      class_name: dog
+  dataset_RDJ_val:
+    _target_: src.datasets.custom_lora_dataset.CustomLoraValDataset
+    data_path: /home/nikita/DL/diffusion/dataset_RDJ_val
+    target_size: 1024
+
+    shuffle_index: False
+    limit: null
+
+    instance_transforms:
+      pixel_values:
+        _target_: torchvision.transforms.Compose
+        transforms:
+          - _target_: torchvision.transforms.Resize
+            size: 1024
+
+          - _target_: torchvision.transforms.CenterCrop
+            size: 1024
+
+          - _target_: torchvision.transforms.ToTensor
+
+          - _target_: torchvision.transforms.Normalize
+            mean: [0.5, 0.5, 0.5]
+            std: [0.5, 0.5, 0.5]

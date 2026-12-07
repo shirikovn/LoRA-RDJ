@@ -1,0 +1,6 @@
+_target_: src.logger.tensorboard.TensorBoardWriter
+project_name: "persongen"
+run_name: "testing"
+log_dir: "runs"
+loss_names: ["loss"]
+id_length: 8
